@@ -1,0 +1,154 @@
+{% extends 'layout/base.html' %}
+{% block title %}Serenity Spa | Chăm sóc sức khỏe và sắc đẹp{% endblock %}
+{% block main_class %}container-fluid p-0 page-main{% endblock %}
+
+{% block content %}
+<section class="hero-section">
+    <div class="container hero-grid">
+        <div class="hero-copy">
+            </span> SERENITY SPA & WELLNESS</span>
+            <h1>Chăm sóc sức khỏe và sắc đẹp của bạn</h1>
+            <p class="hero-lead">Không gian spa yên tĩnh giữa lòng thành phố — nơi mỗi liệu trình được thiết kế riêng cho làn da và nhịp sống của bạn.</p>
+            <div class="hero-actions">
+                <a href="#services" class="btn btn-primary">Khám phá dịch vụ </a>
+                <a href="/booking" class="btn btn-outline-soft">Đặt lịch ngay</a>
+            </div>
+        </div>
+        <div class="hero-visual">
+            <div class="hero-image-main"><img src="{{ url_for('static', filename='images/spa.jpg') }}" alt="Không gian và liệu trình thư giãn tại Serenity Spa"></div>
+            <div class="hero-image-small"><img src="{{ url_for('static', filename='images/spa.jpg') }}" alt="Chăm sóc da chuyên sâu"></div>
+        </div>
+    </div>
+</section>
+
+<section class="section-space about-section" id="about">
+    <div class="container about-grid">
+        <div class="about-photo"><img src="{{ url_for('static', filename='images/logo.png') }}" alt="Liệu trình thư giãn tại Serenity Spa"></div>
+        <div class="about-copy">
+            <span class="eyebrow">GIỚI THIỆU</span>
+            <h2>Vẻ đẹp bắt đầu từ sự thư giãn </h2>
+            <p>Serenity Spa ra đời với mong muốn giản dị: mang đến một nơi mà bạn có thể tạm gác lại công việc, hít thở sâu và để cơ thể được chăm sóc đúng cách.</p>
+            <p>Chúng tôi kết hợp kỹ thuật trị liệu cổ truyền Á Đông với quy trình chăm sóc hiện đại, trong không gian gỗ ấm, ánh sáng dịu và hương thảo mộc tự nhiên.</p>
+            <ul class="benefit-list">
+                <li>Chuyên viên trị liệu tận tâm, giàu kinh nghiệm</li>
+                <li>Sản phẩm chăm sóc được lựa chọn kỹ lưỡng</li>
+                <li>Không gian riêng tư, thư thái và sạch sẽ</li>
+                <li>Tư vấn liệu trình phù hợp trước khi bắt đầu</li>
+            </ul>
+            <a href="#services" class="text-link">Khám phá liệu trình</a>
+        </div>
+    </div>
+</section>
+
+<section class="section-space services-section" id="services">
+    <div class="container">
+        <div class="section-heading text-center">
+            <span class="eyebrow">DỊCH VỤ NỔI BẬT</span>
+            <h2>Những liệu trình được yêu thích </h2>
+        </div>
+        {% if request.args.get('kw') or request.args.get('category_id') %}
+        <div class="filter-note">Kết quả dịch vụ bạn đang tìm kiếm <a href="/">Xóa bộ lọc</a></div>
+        {% endif %}
+        <div class="row g-4 service-grid">
+            {% for s in services %}
+            <div class="col-md-6 col-lg-4">
+                <article class="service-card h-100">
+                    <a class="service-image" href="/services/{{ s.id }}"><img src="{{ s.image or url_for('static', filename='images/masabody.jpg') }}" alt="{{ s.name }}"></a>
+                    <div class="service-content">
+                        <div class="service-meta"><span>{{ s.category.name if s.category else 'SERENITY SPA' }}</span><span>{{ s.duration }} phút</span></div>
+                        <h3><a href="/services/{{ s.id }}">{{ s.name }}</a></h3>
+                        <p>{{ s.description }}</p>
+                        <div class="service-bottom"><strong>{{ "{:,.0f}".format(s.price) }} <small>VNĐ</small></strong>
+                            <button class="btn-book" onclick="addToBooking({{ s.id }}, {{ s.name | tojson | forceescape }}, {{ s.price }}, {{ s.duration }})">Đặt lịch</button></div>
+                    </div>
+                </article>
+            </div>
+
+            {% else %}
+
+            <div class="col-12">
+                <div class="empty-state"><span>✧</span><h3>Chưa tìm thấy dịch vụ phù hợp</h3>
+                <p>Vui lòng thử từ khóa khác hoặc xem tất cả dịch vụ.
+                </p>
+                <a class="btn btn-primary" href="/">Xem tất cả dịch vụ</a>
+                </div>
+            </div>
+
+            {% endfor %}
+
+        </div>
+        {% if pages > 1 %}
+        <nav class="mt-5" aria-label="Phân trang dịch vụ">
+            <ul class="pagination justify-content-center serenity-pagination">
+            {% for i in range(1, pages + 1) %}
+            <li class="page-item {% if request.args.get('page', '1') == i|string %}active{% endif %}">
+                <a class="page-link" href="/?page={{ i }}{% if request.args.get('category_id') %}&category_id={{ request.args.get('category_id') }}{% endif %}{% if request.args.get('kw') %}&kw={{ request.args.get('kw') }}{% endif %}">{{ i }}
+                </a>
+            </li>
+
+            {% endfor %}
+
+            </ul>
+        </nav>
+
+        {% endif %}
+
+    </div>
+</section>
+
+<section class="testimonial-section section-space">
+    <div class="container">
+        <div class="section-heading text-center">
+            <h2>Đánh giá của khách hàng về <em>Serenity Spa</em></h2>
+        </div>
+        <div class="row g-3 mt-4">
+            <div class="col-md-4">
+                <div class="testimonial-card">
+                    <div class="stars">★★★★★</div>
+                    <p>Mình bị đau vai gáy do ngồi máy tính cả ngày. Sau buổi massage, cơ thể nhẹ nhàng và thư giãn hơn rất nhiều.</p>
+                    <div class="reviewer">
+                        <span class="review-avatar">H</span>
+                        <div><strong>Nguyễn Thu Hà</strong><small>Khách hàng thân thiết</small></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="testimonial-card">
+                    <div class="stars">★★★★★</div>
+                <p>Da mình nhạy cảm nên khá lo, nhưng chuyên viên tư vấn kỹ và dùng sản phẩm phù hợp. Trải nghiệm rất dễ chịu.</p>
+                    <div class="reviewer"><span class="review-avatar avatar-blue">A</span>
+                        <div><strong>Trần Minh Anh</strong><small>Khách hàng thân thiết</small></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="testimonial-card">
+                    <div class="stars">★★★★★</div>
+                    <p>Đặt lịch nhanh, không gian yên tĩnh và gọn gàng. Cảm giác như nghỉ ngơi giữa nhịp sống thành phố.</p>
+                        <div class="reviewer"><span class="review-avatar avatar-dark">B</span>
+                            <div><strong>Lê Quốc Bảo</strong><small>Khách hàng VIP</small></div>
+                        </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="newsletter-section">
+    <div class="container newsletter-inner"><div><span class="eyebrow">ĐẶC QUYỀN DÀNH CHO BẠN</span>
+        <h2>Ưu đãi 15% cho lần đầu<br>đặt lịch tại Serenity</h2>
+        <p>Đăng ký nhận tin để không bỏ lỡ những món quà thư giãn dành riêng cho bạn.</p>
+    </div>
+        <form class="newsletter-form" onsubmit="event.preventDefault(); alert('Cảm ơn bạn đã quan tâm Serenity Spa!');">
+            <label for="newsletter-email">Email của bạn</label>
+            <div>
+                <input id="newsletter-email" type="email" placeholder="name@example.com" required>
+                    <button type="submit">Đăng ký </button>
+            </div>
+        </form>
+    </div>
+</section>
+
+{% endblock %}

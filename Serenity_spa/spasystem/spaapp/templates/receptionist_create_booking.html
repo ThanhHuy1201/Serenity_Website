@@ -1,0 +1,15 @@
+{% extends 'layout/base.html' %}
+{% block content %}
+<h2 class="text-primary mb-3">TẠO LỊCH HẸN TRỰC TIẾP TẠI SPA</h2>
+<form method="post" class="card card-body">
+ <div class="row g-3">
+  <div class="col-md-6"><label>Khách hàng</label><select name="customer_id" class="form-select" required><option value="">-- Chọn khách --</option>{% for c in customers %}<option value="{{ c.id }}">{{ c.name }} - {{ c.phone or c.username }}</option>{% endfor %}</select></div>
+  <div class="col-md-6"><label>Chi nhánh</label><select name="branch_id" class="form-select" required>{% for b in branches %}{% if not branch_filter or b.id == branch_filter %}<option value="{{ b.id }}" {% if selected_branch == b.id %}selected{% endif %}>{{ b.name }}</option>{% endif %}{% endfor %}</select></div>
+  <div class="col-md-6"><label>Dịch vụ</label><select name="service_id" class="form-select" required>{% for s in services %}<option value="{{ s.id }}">{{ s.name }} - {{ '{:,.0f}'.format(s.price) }} VNĐ ({{ s.duration }} phút)</option>{% endfor %}</select></div>
+  <div class="col-md-6"><label>Ngày giờ</label><input type="datetime-local" name="appointment_date" min="{{ min_datetime }}" class="form-control" required></div>
+  <div class="col-md-4"><label>Số khách</label><input type="number" name="guest_count" min="1" value="1" class="form-control" required></div>
+  <div class="col-12"><label>Ghi chú</label><textarea name="note" class="form-control"></textarea></div>
+ </div>
+ <button class="btn btn-primary mt-3">Ghi nhận lịch hẹn</button><a class="btn btn-outline-secondary mt-2" href="/receptionist">Quay lại</a>
+</form>
+{% endblock %}

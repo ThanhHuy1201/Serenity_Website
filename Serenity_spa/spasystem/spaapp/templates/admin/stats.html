@@ -1,0 +1,69 @@
+{% extends 'admin/master.html' %}
+
+{% block body %}
+<h2 class="text-center text-info mb-4">THỐNG KÊ DOANH THU SPA</h2>
+
+<h4>1. Doanh thu theo dịch vụ</h4>
+<form class="row mb-3" method="get">
+    <div class="col-md-4"><input type="text" name="kw" class="form-control" value="{{ request.args.get('kw', '') }}" placeholder="Tìm tên dịch vụ..."></div>
+    <div class="col-md-2"><button type="submit" class="btn btn-primary">Lọc</button></div>
+</form>
+
+<div class="row mb-5">
+    <div class="col-md-5">
+        <table class="table table-bordered">
+            <tr><th>Mã</th><th>Tên dịch vụ</th><th>Doanh thu</th></tr>
+            {% for r in revenue_services %}
+            <tr><td>{{ r[0] }}</td><td>{{ r[1] }}</td><td>{{ "{:,.0f}".format(r[2]) }} VNĐ</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+    <div class="col-md-7"><canvas id="serviceRevenueChart"></canvas></div>
+</div>
+
+<h4>2. Doanh thu theo thời gian</h4>
+<form class="row mb-3" method="get">
+    <div class="col-md-3">
+        <select name="time" class="form-control">
+            <option value="month" {% if request.args.get('time') == 'month' %}selected{% endif %}>Tháng</option>
+            <option value="quarter" {% if request.args.get('time') == 'quarter' %}selected{% endif %}>Quý</option>
+            <option value="year" {% if request.args.get('time') == 'year' %}selected{% endif %}>Năm</option>
+        </select>
+    </div>
+    <div class="col-md-3">
+        <input type="number" name="year" class="form-control" value="{{ request.args.get('year', '') }}" placeholder="Nhập năm...">
+    </div>
+    <div class="col-md-2"><button type="submit" class="btn btn-primary">Xem</button></div>
+</form>
+
+<div class="row">
+    <div class="col-md-5">
+        <table class="table table-bordered">
+            <tr><th>Thời gian</th><th>Doanh thu</th></tr>
+            {% for r in revenue_time %}
+            <tr><td>{{ r[0] }}</td><td>{{ "{:,.0f}".format(r[1]) }} VNĐ</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+    <div class="col-md-7"><canvas id="timeRevenueChart"></canvas></div>
+</div>
+
+<h4 class="mt-5">3. Tần suất sử dụng dịch vụ theo tháng</h4>
+<table class="table table-bordered"><thead><tr><th>Tháng</th><th>Dịch vụ</th><th>Số lượt</th></tr></thead><tbody>
+{% for r in service_frequency %}<tr><td>{{ r[0]|int }}</td><td>{{ r[2] }}</td><td>{{ r[3] }}</td></tr>{% else %}<tr><td colspan="3" class="text-center">Chưa có dữ liệu.</td></tr>{% endfor %}
+</tbody></table>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/draw.js') }}"></script>
+<script>
+    window.onload = function () {
+        drawChart('serviceRevenueChart',
+                  {{ revenue_services | map(attribute=1) | list | tojson }},
+                  {{ revenue_services | map(attribute=2) | map('float') | list | tojson }},
+                  'Doanh thu (VNĐ)', 'bar');
+        drawChart('timeRevenueChart',
+                  {{ revenue_time | map(attribute=0) | list | tojson }},
+                  {{ revenue_time | map(attribute=1) | map('float') | list | tojson }},
+                  'Doanh thu (VNĐ)', 'line');
+    };
+</script>
+{% endblock %}

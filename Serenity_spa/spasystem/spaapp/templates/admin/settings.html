@@ -1,0 +1,22 @@
+{% extends 'admin/master.html' %}
+{% block body %}
+<h2>QUY ĐỊNH VẬN HÀNH HỆ THỐNG SPA</h2>
+<p class="text-muted">Quản lý cập nhật các quy định áp dụng chung cho đặt lịch và thanh toán.</p>
+<form method="post" class="card card-body mb-4">
+  <h4>1. Quy định thuế và giới hạn phục vụ</h4>
+  <div class="row g-3">
+    <div class="col-md-4"><label>Thuế VAT (%)</label><input class="form-control" type="number" name="vat_rate" min="0" max="100" step="0.1" value="{{ settings.vat_rate }}" required><small>Mặc định 10%.</small></div>
+    <div class="col-md-4"><label>Số khách tối đa/KTV/ngày</label><input class="form-control" type="number" name="daily_limit" min="1" value="{{ settings.max_guests_per_technician_day }}" required></div>
+    <div class="col-md-4"><label>Mức giảm tối đa (%) trên mỗi dịch vụ</label><input class="form-control" type="number" name="max_discount" min="0" max="20" step="0.1" value="{{ settings.max_discount_percent }}" required><small>Không được vượt quá 20%/dịch vụ.</small></div>
+  </div>
+  <hr><h4>2. Quy định mã giảm giá dành cho khách đặt lịch</h4>
+  <div class="row g-3">
+    <div class="col-md-6"><label>Mã giảm giá đang áp dụng</label><input class="form-control" type="text" name="promotion_code" maxlength="40" value="{{ settings.promotion_code }}" required></div>
+    <div class="col-md-6"><label>Tỷ lệ giảm của mã (%)</label><input class="form-control" type="number" name="promotion_percent" min="0" max="20" step="0.1" value="{{ settings.promotion_percent }}" required></div>
+  </div>
+  <hr><h4>3. Bảng giá dịch vụ (VNĐ)</h4>
+  <div class="row g-2">{% for service in services %}<div class="col-md-6"><label>{{ service.name }}</label><input class="form-control" type="number" min="0" step="1000" name="price_{{ service.id }}" value="{{ service.price }}"></div>{% endfor %}</div>
+  <button class="btn btn-primary mt-3" type="submit">Lưu quy định hệ thống</button>
+</form>
+<p class="text-muted">Cách tính hóa đơn: Tạm tính − Giảm giá = Tiền chịu thuế; VAT = Tiền chịu thuế × thuế suất; Tổng thanh toán = Tiền chịu thuế + VAT.</p>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends 'layout/base.html' %}
+
+{% block content %}
+<h2 class="text-warning mb-3">ĐỔI LỊCH HẸN {{ booking.booking_code }}</h2>
+<form method="post" class="card p-4 w-75 mx-auto">
+    <p>Lịch cũ: <strong>{{ booking.appointment_date.strftime('%d/%m/%Y %H:%M') }}</strong> tại {{ booking.branch.name }} ({{ booking.guest_count }} người, {{ duration }} phút).</p>
+    <input type="hidden" id="guest_count" value="{{ booking.guest_count }}">
+    <div class="mb-3">
+        <label class="form-label">Chi nhánh mới:</label>
+        <select name="branch_id" id="branch_id" class="form-select" onchange="loadAvailableSlots({{ duration }}, {{ booking.id }})">
+            {% for b in branches %}
+            <option value="{{ b.id }}" {% if b.id == booking.branch_id %}selected{% endif %}>{{ b.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Ngày mới:</label>
+        <input type="date" name="date" id="date" min="{{ min_date }}" max="{{ max_date }}" class="form-control" required onchange="loadAvailableSlots({{ duration }}, {{ booking.id }})">
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Khung giờ mới:</label>
+        <select name="time" id="time_slot" class="form-select" required>
+            <option value="">-- Chọn ngày để xem giờ trống --</option>
+        </select>
+    </div>
+    <div id="slot-suggestions" class="alert alert-secondary d-none"></div>
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Xác nhận đổi lịch</button>
+        <a href="/my-bookings" class="btn btn-outline-secondary">Quay lại</a>
+    </div>
+</form>
+{% endblock %}

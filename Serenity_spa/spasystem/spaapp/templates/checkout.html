@@ -1,0 +1,61 @@
+{% extends 'layout/base.html' %}
+
+{% block content %}
+<h2 class="text-success mb-3">THANH TOÁN VÀ LẬP HÓA ĐƠN </h2>
+<p><strong>Khách hàng:</strong> {{ booking.customer.name }} ({{ booking.customer.phone or 'Chưa có SĐT' }})</p>
+
+<table class="table table-bordered">
+    <thead class="table-light"><tr><th>Dịch vụ</th><th>Số lượng</th><th>Đơn giá</th><th>Thành tiền</th></tr></thead>
+    <tbody>
+        {% for d in booking.details %}
+        <tr>
+            <td>{{ d.service.name }}</td>
+            <td>{{ d.quantity }}</td>
+            <td>{{ "{:,.0f}".format(d.price) }} VNĐ</td>
+            <td>{{ "{:,.0f}".format(d.price * d.quantity) }} VNĐ</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" class="text-center text-muted">Chưa có dịch vụ, vui lòng thêm bên dưới.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<form method="post" action="/receptionist/checkout/{{ booking.id }}/add-service" class="row g-2 mb-4">
+    <div class="col-md-6">
+        <select name="service_id" class="form-select" required>
+            {% for s in all_services %}
+            <option value="{{ s.id }}">{{ s.name }} — {{ "{:,.0f}".format(s.price) }} VNĐ</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-2"><input type="number" name="quantity" min="1" value="1" class="form-control"></div>
+    <div class="col-md-4"><button type="submit" class="btn btn-outline-primary">+ Thêm dịch vụ phát sinh</button></div>
+</form>
+
+<div class="card p-4">
+    <h4 class="text-danger mb-3">Tạm tính: {{ "{:,.0f}".format(total_amount) }} VNĐ</h4>
+    <p class="text-muted">VAT hiện hành: {{ settings.vat_rate }}%. Mức giảm tối đa: {{ settings.max_discount_percent }}% trên từng dịch vụ.</p>
+    <form method="post" action="/receptionist/checkout/{{ booking.id }}/pay">
+        <div class="mb-3"><label class="form-label">Mã giảm giá của khách (nếu có):</label><input class="form-control" type="text" name="discount_code" value="{{ booking.discount_code or '' }}" placeholder="Nhập mã giảm giá"></div>
+        <div class="mb-3"><label class="form-label">Giảm giá thủ công (%) — tối đa {{ settings.max_discount_percent }}%/dịch vụ:</label><input class="form-control" type="number" name="discount_percent" min="0" max="{{ settings.max_discount_percent }}" step="0.1" value="0"></div>
+        <div class="mb-3">
+            <label class="form-label">Phương thức thanh toán:</label>
+            <select name="payment_method" id="payment_method" class="form-select"
+                    onchange="document.getElementById('qr-box').classList.toggle('d-none', this.value !== 'ZALOPAY_QR')">
+                {% for m in PaymentMethodEnum %}
+                <option value="{{ m.name }}">{{ m.value }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div id="qr-box" class="alert alert-light border text-center d-none mb-3">
+            <p class="mb-2"><strong>Quét mã QR ZaloPay </strong> — Nội dung: <code>{{ booking.booking_code }}</code></p>
+            <img src="{{ url_for('static', filename='images/QR.jpg') }}" alt="Mã QR thanh toán" width="220">
+                <p class="mt-2 mb-0">Số tiền tạm tính, chưa áp dụng giảm giá/VAT: <strong>{{ '{:,.0f}'.format(total_amount) }} VNĐ</strong></p>
+        </div>
+
+        <button type="submit" class="btn btn-success">Xác nhận đã thanh toán &amp; In hóa đơn</button>
+        <a href="/receptionist" class="btn btn-outline-secondary">Quay lại</a>
+    </form>
+</div>
+{% endblock %}

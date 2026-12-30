@@ -1,0 +1,54 @@
+{% extends 'admin/master.html' %}
+
+{% block body %}
+{% if current_user.is_authenticated and current_user.user_role.name == 'ADMIN' %}
+<h2 class="text-success mb-3">Chào {{ current_user.name }} đến với trang quản trị Spa!</h2>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <h4>Dịch vụ theo danh mục</h4>
+        <table class="table table-bordered">
+            <tr><th>Mã</th><th>Danh mục</th><th>Số dịch vụ</th></tr>
+            {% for s in stats %}
+            <tr><td>{{ s[0] }}</td><td>{{ s[1] }}</td><td>{{ s[2] }}</td></tr>
+            {% endfor %}
+        </table>
+        <canvas id="cateChart"></canvas>
+    </div>
+    <div class="col-md-6 mb-4">
+        <h4>Lịch hẹn theo trạng thái</h4>
+        <table class="table table-bordered">
+            <tr><th>Trạng thái</th><th>Số lượng</th></tr>
+            {% for s in booking_stats %}
+            <tr><td>{{ s[0] }}</td><td>{{ s[1] }}</td></tr>
+            {% endfor %}
+        </table>
+        <canvas id="bookingChart"></canvas>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/draw.js') }}"></script>
+<script>
+    window.onload = function () {
+        drawChart('cateChart', {{ stats | map(attribute=1) | list | tojson }},
+                  {{ stats | map(attribute=2) | list | tojson }}, 'Số lượng dịch vụ', 'pie');
+        drawChart('bookingChart', {{ booking_stats | map(attribute=0) | list | tojson }},
+                  {{ booking_stats | map(attribute=1) | list | tojson }}, 'Số lịch hẹn', 'bar');
+    };
+</script>
+{% else %}
+<h3 class="text-center text-success">ĐĂNG NHẬP QUẢN TRỊ</h3>
+<form method="post" action="/login" style="max-width:450px; margin:auto;">
+    <div class="form-group mb-3">
+        <label>Tên đăng nhập:</label>
+        <input type="text" class="form-control" name="username" required>
+    </div>
+    <div class="form-group mb-3">
+        <label>Mật khẩu:</label>
+        <input type="password" class="form-control" name="password" required>
+    </div>
+    <button type="submit" class="btn btn-primary">Đăng nhập</button>
+</form>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,9 @@
+Flask
+Flask-SQLAlchemy
+Flask-Login
+Flask-Admin>=1.6.1,<2.0
+WTForms
+PyMySQL
+cryptography
+cloudinary
+gunicorn

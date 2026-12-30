@@ -1,0 +1,60 @@
+<nav class="navbar navbar-expand-lg serenity-navbar sticky-top">
+    <div class="container">
+        <a class="navbar-brand brand-lockup" href="/" aria-label="Serenity Spa - Trang chủ">
+            <span class="brand-mark">
+                <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Serenity Logo">
+            </span>
+            <span class="brand-name">Serenity<small>SPA & WELLNESS</small></span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#serenityNav" aria-controls="serenityNav" aria-expanded="false" aria-label="Mở menu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="serenityNav">
+            <ul class="navbar-nav mx-auto align-items-lg-center">
+                <li class="nav-item"><a class="nav-link" href="/">Trang chủ</a></li>
+                <li class="nav-item"><a class="nav-link" href="/#about">Giới thiệu</a></li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="/#services" role="button" data-bs-toggle="dropdown" aria-expanded="false">Dịch vụ</a>
+                    <ul class="dropdown-menu">
+                        {% for c in categories %}
+                        <li><a class="dropdown-item" href="/?category_id={{ c.id }}">{{ c.name }}</a></li>
+                        {% endfor %}
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="/">Tất cả dịch vụ</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item"><a class="nav-link" href="/#contact">Liên hệ</a></li>
+                {% if current_user.is_authenticated %}
+                    {% if current_user.user_role == UserRoleEnum.CUSTOMER %}
+                    <li class="nav-item"><a class="nav-link" href="/my-bookings">Lịch hẹn{% if unread_notif_count > 0 %} <span class="nav-count">{{ unread_notif_count }}</span>{% endif %}</a></li>
+                    {% endif %}
+                    {% if current_user.user_role in (UserRoleEnum.RECEPTIONIST, UserRoleEnum.ADMIN) %}
+                    <li class="nav-item"><a class="nav-link" href="/receptionist">Quầy lễ tân</a></li>
+                    {% endif %}
+                    {% if current_user.user_role in (UserRoleEnum.TECHNICIAN, UserRoleEnum.ADMIN) %}
+                    <li class="nav-item"><a class="nav-link" href="/technician">Lịch KTV</a></li>
+                    {% endif %}
+                    {% if current_user.user_role == UserRoleEnum.ADMIN %}
+                    <li class="nav-item"><a class="nav-link" href="/admin">Quản trị</a></li>
+                    {% endif %}
+                {% endif %}
+            </ul>
+            <div class="navbar-actions d-flex align-items-center gap-2">
+                <a class="nav-booking-link" href="/booking">Đặt lịch <span class="booking-counter">{{ cart_info.total_quantity }}</span></a>
+                {% if current_user.is_authenticated %}
+                    <div class="dropdown">
+                        <button class="btn btn-user dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                            <img src="{{ current_user.avatar }}" alt="" class="user-avatar"> {{ current_user.name }}
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="/logout">Đăng xuất</a></li>
+                        </ul>
+                    </div>
+                {% else %}
+                    <a class="btn btn-login" href="/login">Đăng nhập</a>
+                    <a class="btn btn-primary-soft" href="/register">Đăng ký</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</nav>

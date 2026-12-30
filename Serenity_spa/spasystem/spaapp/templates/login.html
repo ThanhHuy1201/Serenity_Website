@@ -1,0 +1,17 @@
+{% extends 'layout/base.html' %}
+
+{% block content %}
+<h2 class="text-center text-success mb-4">ĐĂNG NHẬP</h2>
+<form method="post" class="w-50 mx-auto card p-4">
+    <div class="mb-3">
+        <label class="form-label">Tên đăng nhập:</label>
+        <input type="text" class="form-control" name="username" required>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Mật khẩu:</label>
+        <input type="password" class="form-control" name="password" required>
+    </div>
+    <button type="submit" class="btn btn-primary w-100">Đăng nhập</button>
+    <p class="text-center mt-3 mb-0">Chưa có tài khoản? <a href="/register">Đăng ký ngay</a></p>
+</form>
+{% endblock %}

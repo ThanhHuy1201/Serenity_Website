@@ -1,0 +1,37 @@
+{% extends 'layout/base.html' %}
+
+{% block content %}
+<h2 class="text-primary mb-3">LỊCH LÀM VIỆC KỸ THUẬT VIÊN — HÔM NAY ({{ today_str }})</h2>
+
+<table class="table table-bordered align-middle mb-4">
+    <thead class="table-light">
+        <tr><th>Mã</th><th>Khách hàng</th><th>Giờ hẹn</th><th>Dịch vụ</th><th>Trạng thái</th><th></th></tr>
+    </thead>
+    <tbody>
+        {% for b in today_bookings %}
+        <tr>
+            <td><strong>{{ b.booking_code }}</strong></td>
+            <td>{{ b.customer.name }}</td>
+            <td>{{ b.appointment_date.strftime('%H:%M') }} – {{ b.end_date.strftime('%H:%M') }}</td>
+            <td>{% for d in b.details %}{{ d.service.name }} (x{{ d.quantity }})<br>{% endfor %}</td>
+            <td><span class="badge bg-info text-dark">{{ b.status.value }}</span></td>
+            <td><a href="/technician/booking/{{ b.id }}" class="btn btn-primary btn-sm">Thực hiện / Ghi kết quả</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center text-muted">Hôm nay chưa có lịch hẹn được phân công.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h4>Các lịch sắp tới khác</h4>
+<ul class="list-group">
+    {% for b in upcoming_bookings %}
+    <li class="list-group-item d-flex justify-content-between align-items-center">
+        <span><strong>{{ b.booking_code }}</strong> — {{ b.customer.name }} ({{ b.appointment_date.strftime('%d/%m/%Y %H:%M') }})</span>
+        <a href="/technician/booking/{{ b.id }}" class="btn btn-sm btn-outline-primary">Xem chi tiết</a>
+    </li>
+    {% else %}
+    <li class="list-group-item text-muted">Không có lịch sắp tới.</li>
+    {% endfor %}
+</ul>
+{% endblock %}

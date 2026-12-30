@@ -1,0 +1,49 @@
+{% extends 'layout/base.html' %}
+
+{% block content %}
+<h2 class="text-success mb-2">CHI TIẾT CA LÀM </h2>
+<p><strong>Khách hàng:</strong> {{ booking.customer.name }} | <strong>Ghi chú:</strong> {{ booking.note or 'Không có' }} | <strong>Trạng thái:</strong> <span class="badge bg-info text-dark">{{ booking.status.value }}</span></p>
+
+{% if booking.status == BookingStatusEnum.CONFIRMED %}
+<form method="post" action="/technician/booking/{{ booking.id }}/start" class="mb-3">
+    <button type="submit" class="btn btn-primary">Bắt đầu thực hiện buổi làm</button>
+</form>
+{% endif %}
+
+{% for d in booking.details %}
+<div class="card p-3 mb-3">
+    <div class="d-flex justify-content-between">
+        <h5>{{ d.service.name }} (x{{ d.quantity }}) — {{ d.duration }} phút</h5>
+        {% if d.is_done %}<span class="badge bg-success align-self-start">Đã xong</span>{% endif %}
+    </div>
+    <form method="post" action="/technician/booking/{{ booking.id }}/detail/{{ d.id }}/complete">
+        <div class="row g-2">
+            <div class="col-md-4"><input name="condition" class="form-control" placeholder="Tình trạng khách..."></div>
+            <div class="col-md-4"><input name="result" class="form-control" placeholder="Kết quả buổi làm..." required></div>
+            <div class="col-md-4"><input name="products_used" class="form-control" placeholder="Sản phẩm đã dùng..."></div>
+        </div>
+        <div class="d-flex gap-2 mt-2">
+            <input name="note" class="form-control" placeholder="Ghi chú thêm...">
+            <button type="submit" class="btn btn-success">Lưu kết quả liệu trình</button>
+        </div>
+    </form>
+</div>
+{% endfor %}
+
+{% if booking.status != BookingStatusEnum.WAITING_PAYMENT %}
+<form method="post" action="/technician/booking/{{ booking.id }}/finish" onsubmit="return confirm('Chuyển lịch sang Chờ thanh toán?')">
+    <button type="submit" class="btn btn-warning">Hoàn tất &amp; Chuyển sang Chờ thanh toán (báo lễ tân)</button>
+</form>
+{% endif %}
+
+<h4 class="mt-4">Lịch sử kết quả đã ghi</h4>
+<ul class="list-group">
+    {% for log in treatment_logs %}
+    <li class="list-group-item">
+        <strong>{{ log.plan.service.name }}</strong> — Tình trạng: {{ log.customer_condition }} | Kết quả: {{ log.result }} | SP: {{ log.products_used }}
+    </li>
+    {% else %}
+    <li class="list-group-item text-muted">Chưa ghi nhận kết quả nào.</li>
+    {% endfor %}
+</ul>
+{% endblock %}
